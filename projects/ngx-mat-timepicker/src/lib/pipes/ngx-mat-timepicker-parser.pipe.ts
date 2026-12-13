@@ -20,7 +20,7 @@ export class NgxMatTimepickerParserPipe implements PipeTransform {
 
 
     constructor() {
-        this._numberingSystem = DateTime.local().setLocale(this._locale).resolvedLocaleOptions().numberingSystem as NumberingSystem;
+        this._numberingSystem = DateTime.utc().setLocale(this._locale).resolvedLocaleOptions().numberingSystem as NumberingSystem;
     }
 
     transform(time: string | number, timeUnit = NgxMatTimepickerUnits.HOUR): string {
@@ -33,14 +33,18 @@ export class NgxMatTimepickerParserPipe implements PipeTransform {
         }
 
         if (timeUnit === NgxMatTimepickerUnits.MINUTE) {
-            return this._parseTime(time, "mm", NgxMatTimepickerMeasure.minute).toString();
+            return this._parseTime(time, "m", NgxMatTimepickerMeasure.minute).toString();
         }
 
-        return this._parseTime(time, "HH", NgxMatTimepickerMeasure.hour).toString();
+        return this._parseTime(time, "H", NgxMatTimepickerMeasure.hour).toString();
     }
 
     private _parseTime(time: string | number, format: string, timeMeasure: NgxMatTimepickerMeasure): number {
-        const parsedTime = DateTime.fromFormat(String(time), format, {numberingSystem: this._numberingSystem})[timeMeasure];
+        const parsedTime = DateTime.fromFormat(String(time), format, {
+            locale: this._locale,
+            numberingSystem: this._numberingSystem,
+            zone: "utc"
+        })[timeMeasure];
         if (!isNaN(parsedTime)) {
             return parsedTime;
         }

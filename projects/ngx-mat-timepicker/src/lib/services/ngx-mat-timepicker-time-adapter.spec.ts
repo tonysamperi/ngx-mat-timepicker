@@ -29,6 +29,14 @@ describe('NgxMatTimepickerAdapter', () => {
             expect(NgxMatTimepickerAdapter.parseTime('11:00 pm', {locale}).minute).toBe(expectedMinute);
         });
 
+        it('should create a UTC DateTime independently from the browser time zone', () => {
+            const parsedTime = NgxMatTimepickerAdapter.parseTime('02:30', {locale});
+
+            expect(parsedTime.zoneName).toBe('UTC');
+            expect(parsedTime.hour).toBe(2);
+            expect(parsedTime.minute).toBe(30);
+        });
+
         it('should parse time from latn to arab number', () => {
             const arabLocale = 'ar-AE';
             const arabicTime = '١١:١١ ص';
@@ -50,9 +58,9 @@ describe('NgxMatTimepickerAdapter', () => {
         it('should return time in am/pm format', () => {
             const format = 12;
 
-            expect(NgxMatTimepickerAdapter.formatTime('23:00', {format})).toBe('11:00 PM');
-            expect(NgxMatTimepickerAdapter.formatTime('12:20 am', {format})).toBe('12:20 AM');
-            expect(NgxMatTimepickerAdapter.formatTime('12:20 am', {format: 33})).toBe('12:20 AM');
+            expect(NgxMatTimepickerAdapter.formatTime('23:00', {format})).toMatch(/^11:00\sPM$/);
+            expect(NgxMatTimepickerAdapter.formatTime('12:20 am', {format})).toMatch(/^12:20\sAM$/);
+            expect(NgxMatTimepickerAdapter.formatTime('12:20 am', {format: 33})).toMatch(/^12:20\sAM$/);
         });
 
         it('should return Invalid Time message when provide invalid time', () => {
@@ -93,8 +101,15 @@ describe('NgxMatTimepickerAdapter', () => {
             try {
                 NgxMatTimepickerAdapter.isTimeAvailable('11:43 pm', min, max, 'minutes', minutesGap);
             } catch (e: any) {
-                expect(e.message).toBe(`Your minutes - 43 doesn\'t match your minutesGap - ${minutesGap}`);
+                expect(e.message).toBe(`Your minutes - 43 doesn't match your minutesGap - ${minutesGap}`);
             }
+        });
+
+        it('should compare the clock time of DateTime limits without their time zone offsets', () => {
+            const min = DateTime.fromObject({hour: 2, minute: 0}, {zone: 'Europe/Rome'});
+            const max = DateTime.fromObject({hour: 3, minute: 0}, {zone: 'Europe/Rome'});
+
+            expect(NgxMatTimepickerAdapter.isTimeAvailable('02:30', min, max, 'minutes', null, 24)).toBeTruthy();
         });
     });
 
